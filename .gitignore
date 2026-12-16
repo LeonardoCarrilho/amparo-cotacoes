@@ -49,3 +49,6 @@ next-env.d.ts
 /public/dev/
 /test-results/
 /playwright-report/
+
+.vercel
+.env*
