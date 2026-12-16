@@ -73,7 +73,7 @@ export default function LayoutInterno({ children }: LayoutProps<"/">) {
           </div>
         </header>
         <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 bg-petroleo md:block">
-          <nav aria-label="Principal" className="flex h-full flex-col gap-6 px-4 py-5">
+          <nav aria-label="Principal" className="flex h-full flex-col gap-6 overflow-y-auto px-4 py-5">
             <Link href="/inicio" className="self-start rounded-lg" aria-label="Amparo, ir para o início">
               <Logo claro />
             </Link>

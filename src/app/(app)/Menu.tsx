@@ -14,33 +14,60 @@ function ativo(caminho: string, href: string) {
   return caminho === href || caminho.startsWith(`${href}/`);
 }
 
-const CONFIGURACAO = {
-  href: "/configuracao",
-  rotulo: "Configuração",
-  icone: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1",
-};
+type Item = { href: string; rotulo: string };
+type Grupo = { titulo?: string; itens: Item[]; admin?: boolean };
 
-/** Menu lateral (telas largas): os mesmos atalhos da barra do celular, com ícone e texto. */
+/** Seções do menu lateral. A Configuração só aparece para o admin. */
+const GRUPOS: Grupo[] = [
+  { itens: [{ href: "/inicio", rotulo: "Início" }] },
+  { titulo: "Negociações", itens: [{ href: "/negociacoes", rotulo: "Funil" }, { href: "/negociacoes/nova", rotulo: "Nova negociação" }] },
+  { titulo: "Cotações", itens: [{ href: "/cotacoes", rotulo: "Histórico e propostas" }] },
+  {
+    titulo: "Configuração",
+    admin: true,
+    itens: [
+      { href: "/configuracao/regionais", rotulo: "Regionais" },
+      { href: "/configuracao/bases", rotulo: "Bases" },
+      { href: "/configuracao/servicos", rotulo: "Serviços" },
+      { href: "/configuracao/adicionais", rotulo: "Adicionais" },
+      { href: "/configuracao/planos", rotulo: "Planos" },
+      { href: "/configuracao/tabelas", rotulo: "Tabelas de preços" },
+      { href: "/configuracao/usuarios", rotulo: "Usuários" },
+    ],
+  },
+];
+
+/** Menu lateral (telas largas): seções com título, como um índice. */
 export function MenuLateral({ admin = false }: { admin?: boolean }) {
   const caminho = usePathname();
-  const itens = admin ? [...ITENS, CONFIGURACAO] : ITENS;
   return (
-    <ul className="flex flex-col gap-1">
-      {itens.map((i) => (
-        <li key={i.href}>
-          <Link
-            href={i.href}
-            aria-current={ativo(caminho, i.href) ? "page" : undefined}
-            className="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium text-white/90 hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:font-bold aria-[current=page]:text-petroleo"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-              <path d={i.icone} />
-            </svg>
-            {i.rotulo}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className="flex flex-col gap-4">
+      {GRUPOS.filter((g) => !g.admin || admin).map((g) => {
+        const id = g.titulo ? `menu-${g.titulo.normalize("NFD").replace(/[^a-z]/gi, "").toLowerCase()}` : undefined;
+        return (
+          <div key={g.titulo ?? "inicio"}>
+            {g.titulo && (
+              <h2 id={id} className="mb-1 px-3 text-xs font-semibold tracking-wide text-white/90">
+                {g.titulo}
+              </h2>
+            )}
+            <ul aria-labelledby={id} className="flex flex-col gap-0.5">
+              {g.itens.map((i) => (
+                <li key={i.href}>
+                  <Link
+                    href={i.href}
+                    aria-current={ativo(caminho, i.href) ? "page" : undefined}
+                    className="flex min-h-10 items-center rounded-lg border border-transparent px-3 text-sm text-white/90 hover:bg-white/10 aria-[current=page]:border-white/40 aria-[current=page]:bg-white/15 aria-[current=page]:font-semibold aria-[current=page]:text-white"
+                  >
+                    {i.rotulo}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
