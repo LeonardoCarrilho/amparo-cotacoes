@@ -66,7 +66,7 @@ Escolhas que fiz onde o manual deixava espaço, e o porquê de cada uma.
 ## Interface
 
 - **Mobile first** e **WCAG 2.2 AA**: rótulos em todos os campos, erros anunciados, foco
-  visível, alvos de 44 px e sem rolagem lateral. Conferido com axe (34 testes) e teclado.
+  visível, alvos de 44 px e sem rolagem lateral. Conferido com axe (38 testes, no celular e no desktop, também no site publicado) e teclado.
 - Lighthouse na tela de entrada (build de produção): 100 em Performance, Acessibilidade, Boas
   práticas e SEO.
 - Telas internas e propostas têm `noindex`, por terem dados de clientes; só a entrada é

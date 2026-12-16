@@ -53,7 +53,7 @@ A cotação recebe um número e não muda mais, mesmo que a tabela mude depois. 
 - **Abrir proposta** ou **Copiar link** para mandar ao cliente;
 - **Cancelar cotação**, se gerou errado (ela fica no histórico e pode ser restaurada).
 
-<img src="manual/06-cotacao-gerada.png" alt="Tela da cotação nº 36 com os botões Abrir proposta, Copiar link e Cancelar" width="300">
+<img src="manual/06-cotacao-gerada.png" alt="Tela da cotação gerada, com os botões Abrir proposta, Copiar link e Cancelar" width="300">
 
 A proposta abre sem login, vale por 7 dias e tem dois botões: **Falar com o vendedor no
 WhatsApp** e **Enviar por WhatsApp**, para compartilhar o link.
