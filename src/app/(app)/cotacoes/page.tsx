@@ -39,7 +39,7 @@ export default async function Cotacoes() {
       {error && <p role="alert" className="text-coral-escuro">Não foi possível carregar as cotações. Recarregue a página.</p>}
       {cotacoes.length === 0 ? (
         <div className="cartao">
-          <p>Nenhuma cotação gerada ainda.</p>
+          <p>Você ainda não gerou cotações. Cadastre o cliente e o veículo para cotar o primeiro plano.</p>
           <Link href="/negociacoes/nova" className="botao mt-3">Começar uma negociação</Link>
         </div>
       ) : (

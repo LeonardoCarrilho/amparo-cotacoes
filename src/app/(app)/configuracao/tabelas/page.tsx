@@ -25,7 +25,7 @@ export default async function Tabelas({ searchParams }: PageProps<"/configuracao
       />
       <Aviso searchParams={searchParams} />
       <ul className="grid gap-3">
-        {tabelas?.length === 0 && <li className="cartao">Nenhuma tabela cadastrada.</li>}
+        {tabelas?.length === 0 && <li className="cartao">Nenhuma tabela ainda. Crie a primeira no formulário desta página.</li>}
         {tabelas?.map((t) => (
           <li key={t.id} className="cartao grid gap-3">
             <div>
@@ -49,7 +49,7 @@ export default async function Tabelas({ searchParams }: PageProps<"/configuracao
                   <label htmlFor={`dup-de-${t.id}`} className="rotulo">Vale a partir de</label>
                   <input id={`dup-de-${t.id}`} name="vigente_de" type="date" required className="campo" />
                 </div>
-                <button type="submit" className="botao">Duplicar</button>
+                <button type="submit" className="botao">Criar nova vigência</button>
               </form>
             </details>
             <FormApagar acao={apagarTabela} id={t.id} rotulo={t.nome} />

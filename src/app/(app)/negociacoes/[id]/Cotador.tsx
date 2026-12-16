@@ -2,6 +2,8 @@
 import { useRef, useState, useTransition } from "react";
 import type { ResultadoCotacao } from "@/motor/tipos";
 import { CUPONS_VALIDOS } from "@/motor/cotar";
+import { Arco } from "@/ui/Arco";
+import { Valor } from "@/ui/Valor";
 import { formatarReais, formatarData, centavosParaTexto, mascararReais, reaisParaCentavos } from "@/ui/formato";
 import { gerarCotacao, simular } from "./acoes";
 import type { Ajustes } from "@/servidor/cotacao";
@@ -145,7 +147,7 @@ export function Cotador({ negociacaoId, inicial, conflitos, nomes }: Props) {
 
                 <div>
                   <p className="text-sm font-semibold text-suave">Mensalidade</p>
-                  <p className="text-3xl font-bold text-petroleo">{formatarReais(p.mensalidade_final_centavos)}</p>
+                  <p className="inline-block"><Valor centavos={p.mensalidade_final_centavos} porMes className="text-4xl" />{escolhido && <Arco className="mt-0.5" />}</p>
                   <p className="text-sm text-suave">
                     Tabela {formatarReais(p.mensalidade_original_centavos)}
                     {p.adicionais_centavos > 0 && ` + adicionais ${formatarReais(p.adicionais_centavos)}`}

@@ -42,7 +42,7 @@ export default async function Usuarios({ searchParams }: PageProps<"/configuraca
                 <input type="checkbox" name="ativo" value="1" defaultChecked={u.ativo} className="size-5" />
                 Ativo
               </label>
-              <button type="submit" className="botao">Salvar</button>
+              <button type="submit" className="botao">Salvar alterações</button>
             </form>
           </li>
         ))}

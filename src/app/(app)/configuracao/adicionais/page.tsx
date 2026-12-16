@@ -44,7 +44,7 @@ function FormAdicional({ a, todos }: { a?: Adicional; todos: Adicional[] }) {
           ))}
         </div>
       </fieldset>
-      <div><button type="submit" className="botao">{a ? "Salvar" : "Adicionar"}</button></div>
+      <div><button type="submit" className="botao">{a ? "Salvar alterações" : "Adicionar"}</button></div>
     </form>
   );
 }
@@ -62,7 +62,7 @@ export default async function Adicionais({ searchParams }: PageProps<"/configura
       />
       <Aviso searchParams={searchParams} />
       <ul className="grid gap-3">
-        {todos.length === 0 && <li className="cartao">Nenhum adicional cadastrado.</li>}
+        {todos.length === 0 && <li className="cartao">Nenhum adicional ainda. Cadastre o primeiro no formulário desta página.</li>}
         {todos.map((a) => (
           <li key={a.id} className="cartao grid gap-3">
             <FormAdicional a={a} todos={todos} />

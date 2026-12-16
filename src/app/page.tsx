@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Arco } from "@/ui/Arco";
 import { Logo } from "@/ui/Logo";
 import { FormEntrar } from "./entrar/FormEntrar";
 
@@ -20,9 +21,10 @@ export default function Entrada() {
     <main id="conteudo" className="flex min-h-full flex-1 flex-col lg:flex-row">
       <section className="bg-petroleo px-5 py-8 text-white lg:flex lg:w-1/2 lg:flex-col lg:justify-center lg:px-16">
         <Logo claro />
-        <h1 className="mt-6 text-3xl font-bold leading-tight sm:text-4xl">
+        <h1 className="mt-8 max-w-xl text-4xl font-bold leading-[1.05] sm:text-5xl">
           Proteção veicular cotada em minutos.
         </h1>
+        <Arco className="mt-3 h-4 max-w-xs" />
         <p className="mt-3 max-w-prose text-lg text-white/90">
           O sistema de vendas da Amparo leva você do primeiro contato à proposta pronta para o cliente.
         </p>

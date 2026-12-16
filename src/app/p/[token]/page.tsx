@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Logo } from "@/ui/Logo";
+import { Arco } from "@/ui/Arco";
+import { Valor } from "@/ui/Valor";
 import { formatarData, formatarReais, hojeEmBrasilia, nomeDoTipo } from "@/ui/formato";
 import type { EntradaCotacao, ResultadoCotacao } from "@/motor/tipos";
 
@@ -112,7 +114,7 @@ export default async function PaginaProposta({ params }: PageProps<"/p/[token]">
         </header>
 
         <div className="px-4 py-6 sm:px-8">
-          <h1 className="text-2xl font-bold leading-tight sm:text-3xl">
+          <h1 className="text-2xl font-bold leading-tight text-petroleo-escuro sm:text-4xl">
             Proposta de proteção para o seu {nomeDoTipo(v.tipo).toLowerCase()}
           </h1>
           <p className="mt-1 text-suave">Preparada para {r.cliente.nome} em {formatarData(r.gerada_em.slice(0, 10))}.</p>
@@ -148,13 +150,13 @@ export default async function PaginaProposta({ params }: PageProps<"/p/[token]">
                     <div className="flex items-start justify-between gap-2">
                       <h3 className="text-lg font-bold">{p.nome}</h3>
                       {p.selecionado && (
-                        <span className="shrink-0 rounded-full bg-petroleo px-3 py-1 text-xs font-bold text-white">Plano escolhido</span>
+                        <span className="shrink-0 rounded-full bg-coral-escuro px-3 py-1 text-xs font-bold text-white">Plano escolhido</span>
                       )}
                     </div>
                     {p.descricao && <p className="text-sm text-suave">{p.descricao}</p>}
-                    <p className="mt-3">
-                      <span className="text-3xl font-bold text-petroleo">{formatarReais(p.mensalidade_final_centavos)}</span>
-                      <span className="text-suave">/mês</span>
+                    <p className="mt-3 inline-block">
+                      <Valor centavos={p.mensalidade_final_centavos} porMes className="text-4xl" />
+                      {p.selecionado && <Arco className="arco-desenha mt-0.5" />}
                     </p>
                     {p.mensalidade_final_centavos !== p.mensalidade_original_centavos + p.adicionais_centavos && (
                       <p className="text-sm text-suave">

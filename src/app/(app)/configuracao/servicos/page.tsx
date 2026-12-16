@@ -34,7 +34,7 @@ function FormServico({ s }: { s?: Servico }) {
         <label htmlFor={`desc-${k}`} className="rotulo">Descrição</label>
         <textarea id={`desc-${k}`} name="descricao" rows={2} defaultValue={s?.descricao ?? ""} className="campo py-2" />
       </div>
-      <div><button type="submit" className="botao">{s ? "Salvar" : "Adicionar"}</button></div>
+      <div><button type="submit" className="botao">{s ? "Salvar alterações" : "Adicionar"}</button></div>
     </form>
   );
 }
@@ -52,7 +52,7 @@ export default async function Servicos({ searchParams }: PageProps<"/configuraca
         <FormServico />
       </section>
       <ul className="grid gap-3">
-        {data?.length === 0 && <li className="cartao">Nenhum serviço cadastrado.</li>}
+        {data?.length === 0 && <li className="cartao">Nenhum serviço ainda. Cadastre o primeiro no formulário desta página.</li>}
         {data?.map((s) => (
           <li key={s.id} className="cartao grid gap-3">
             <FormServico s={s} />

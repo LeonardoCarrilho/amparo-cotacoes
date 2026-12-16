@@ -78,7 +78,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-suave">Nenhuma cotação gerada ainda.</p>
+          <p className="mt-2 text-suave">Esta negociação ainda não tem cotação. Escolha o plano e gere a proposta para o cliente.</p>
         )}
       </section>
     </>

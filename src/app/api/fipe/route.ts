@@ -25,12 +25,12 @@ async function buscarNaFipe(caminho: string): Promise<unknown> {
 }
 
 export async function GET(request: NextRequest) {
-  if (!(await usuarioAtual())) return NextResponse.json({ erro: "Faça login." }, { status: 401 });
+  if (!(await usuarioAtual())) return NextResponse.json({ erro: "Sua sessão terminou. Entre de novo para buscar o valor FIPE." }, { status: 401 });
   const p = request.nextUrl.searchParams;
   const tipo = TIPOS[p.get("tipo") ?? ""];
   const [marca, modelo, ano] = ["marca", "modelo", "ano"].map((k) => p.get(k));
   if (!tipo || [marca, modelo, ano].some((v) => v !== null && !CODIGO.test(v))) {
-    return NextResponse.json({ erro: "Pedido inválido." }, { status: 400 });
+    return NextResponse.json({ erro: "Escolha a marca, o modelo e o ano na lista para buscar o valor FIPE." }, { status: 400 });
   }
   let caminho = `/${tipo}/brands`;
   if (marca) caminho += `/${marca}/models`;

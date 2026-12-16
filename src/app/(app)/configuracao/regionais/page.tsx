@@ -30,7 +30,7 @@ function FormRegional({ r }: { r?: Regional }) {
         <label htmlFor={`ordem-${k}`} className="rotulo">Ordem</label>
         <input id={`ordem-${k}`} name="ordem" inputMode="numeric" defaultValue={r?.ordem ?? 0} className="campo" />
       </div>
-      <button type="submit" className="botao">{r ? "Salvar" : "Adicionar"}</button>
+      <button type="submit" className="botao">{r ? "Salvar alterações" : "Adicionar"}</button>
     </form>
   );
 }
@@ -45,7 +45,7 @@ export default async function Regionais({ searchParams }: PageProps<"/configurac
       <Aviso searchParams={searchParams} />
       <p id="dica-ufs" className="mb-3 text-sm text-suave">UFs em siglas separadas por vírgula, ex.: SP, RJ, MG.</p>
       <ul className="grid gap-3">
-        {data?.length === 0 && <li className="cartao">Nenhuma regional cadastrada.</li>}
+        {data?.length === 0 && <li className="cartao">Nenhuma regional ainda. Cadastre a primeira no formulário desta página.</li>}
         {data?.map((r) => (
           <li key={r.id} className="cartao grid gap-3">
             <FormRegional r={r} />

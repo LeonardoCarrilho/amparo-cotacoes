@@ -21,7 +21,7 @@ export default async function Planos({ searchParams }: PageProps<"/configuracao/
       <Cabecalho titulo="Planos" descricao="Abra um plano para editar onde ele é vendido, os serviços de cada regional e os adicionais oferecidos." />
       <Aviso searchParams={searchParams} />
       <ul className="grid gap-3">
-        {planos?.length === 0 && <li className="cartao">Nenhum plano cadastrado.</li>}
+        {planos?.length === 0 && <li className="cartao">Nenhum plano ainda. Crie o primeiro no formulário desta página.</li>}
         {planos?.map((p) => (
           <li key={p.id} className="cartao flex flex-wrap items-center justify-between gap-3">
             <div>

@@ -43,7 +43,7 @@ function FormBase({ b, regionais }: { b?: Base; regionais: { id: string; nome: s
           ))}
         </div>
       </fieldset>
-      <div><button type="submit" className="botao">{b ? "Salvar" : "Adicionar"}</button></div>
+      <div><button type="submit" className="botao">{b ? "Salvar alterações" : "Adicionar"}</button></div>
     </form>
   );
 }
@@ -61,7 +61,7 @@ export default async function Bases({ searchParams }: PageProps<"/configuracao/b
       <Cabecalho titulo="Bases" descricao="A base precisa atender a regional da UF do veículo (R2)." />
       <Aviso searchParams={searchParams} />
       <ul className="grid gap-3">
-        {bases?.length === 0 && <li className="cartao">Nenhuma base cadastrada.</li>}
+        {bases?.length === 0 && <li className="cartao">Nenhuma base ainda. Cadastre a primeira no formulário desta página.</li>}
         {bases?.map((b) => (
           <li key={b.id} className="cartao grid gap-3">
             <FormBase b={{ ...b, regionais: ligacoes?.filter((l) => l.base_id === b.id).map((l) => l.regional_id) ?? [] }} regionais={regionais ?? []} />

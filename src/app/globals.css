@@ -14,12 +14,37 @@
   --color-suave: #4d5b60;
   --color-linha: #c9d3d6;
   --color-fundo: #f5f7f8;
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-sans: var(--fonte-texto), system-ui, sans-serif;
+  --font-titulo: var(--fonte-titulo), var(--fonte-texto), system-ui, sans-serif;
 }
 
 html {
   color: var(--color-tinta);
   background: var(--color-fundo);
+}
+
+/* Títulos com a fonte de display; valores sempre com algarismos de largura fixa. */
+h1, h2, h3 {
+  font-family: var(--font-titulo);
+  letter-spacing: -0.015em;
+}
+.valor {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Movimento único: o arco da Amparo se desenha sob o preço do plano escolhido.
+   Só o traço decorativo se move; o texto nunca fica transparente.
+   Com prefers-reduced-motion, a regra mais abaixo zera a duração. */
+@keyframes desenhar {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.arco-desenha path {
+  stroke-dasharray: 1;
+  animation: desenhar 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s both;
+}
+@media print {
+  .arco-desenha path { animation: none; stroke-dasharray: none; }
 }
 
 /* Foco sempre visível (WCAG 2.4.7 e 2.4.11). */
