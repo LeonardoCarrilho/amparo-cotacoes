@@ -61,3 +61,48 @@ test.describe("proposta pública", () => {
     expect(r?.status()).toBe(404);
   });
 });
+
+// Configuração: axe em todas as telas com o admin (E2E_ADMIN_EMAIL e E2E_ADMIN_SENHA),
+// e a conferência de que o vendedor (E2E_EMAIL) e quem está sem login não entram.
+const TELAS_CONFIG = [
+  "/configuracao", "/configuracao/regionais", "/configuracao/bases", "/configuracao/servicos",
+  "/configuracao/adicionais", "/configuracao/planos", "/configuracao/planos/essencial",
+  "/configuracao/tabelas", "/configuracao/tabelas/sudeste-2026-09-30", "/configuracao/usuarios",
+];
+
+async function entrar(page: Page, email: string, senha: string) {
+  await page.goto("/");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Senha").fill(senha);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.waitForURL("**/inicio");
+}
+
+test.describe("configuração (admin)", () => {
+  test.skip(!process.env.E2E_ADMIN_EMAIL || !process.env.E2E_ADMIN_SENHA, "defina E2E_ADMIN_EMAIL e E2E_ADMIN_SENHA");
+  test.beforeEach(({ page }) => entrar(page, process.env.E2E_ADMIN_EMAIL!, process.env.E2E_ADMIN_SENHA!));
+  for (const rota of TELAS_CONFIG) {
+    test(`axe em ${rota}`, async ({ page }) => {
+      await page.goto(rota);
+      await page.locator("main h1").waitFor();
+      await semViolacoes(page);
+    });
+  }
+});
+
+test.describe("configuração barrada", () => {
+  test("sem login volta para a entrada", async ({ page }) => {
+    for (const rota of TELAS_CONFIG) {
+      await page.goto(rota);
+      await expect(page).toHaveURL(/\/$/);
+    }
+  });
+  test("vendedor volta para o início", async ({ page }) => {
+    test.skip(!process.env.E2E_EMAIL || !process.env.E2E_SENHA, "defina E2E_EMAIL e E2E_SENHA (vendedor)");
+    await entrar(page, process.env.E2E_EMAIL!, process.env.E2E_SENHA!);
+    for (const rota of TELAS_CONFIG) {
+      await page.goto(rota);
+      await expect(page).toHaveURL(/\/inicio$/);
+    }
+  });
+});
