@@ -38,3 +38,26 @@ test.describe("telas internas", () => {
     });
   }
 });
+
+// Proposta pública: sem login, em 360 px. Informe tokens de cotações reais em E2E_PROPOSTAS
+// (separados por vírgula; ex.: uma "ok" e uma "fora_da_tabela").
+test.describe("proposta pública", () => {
+  const tokens = (process.env.E2E_PROPOSTAS ?? "").split(",").filter(Boolean);
+  test.skip(!tokens.length, "defina E2E_PROPOSTAS");
+  test.use({ viewport: { width: 360, height: 780 } });
+
+  for (const token of tokens) {
+    test(`axe na proposta ${token.slice(0, 8)}`, async ({ page }) => {
+      await page.goto(`/p/${token}`);
+      await expect(page.locator("main h1")).toBeVisible();
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      await expect(page.getByRole("link", { name: /Enviar por WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
+      await semViolacoes(page);
+    });
+  }
+
+  test("token inexistente dá 404", async ({ page }) => {
+    const r = await page.goto("/p/00000000-0000-0000-0000-000000000000");
+    expect(r?.status()).toBe(404);
+  });
+});
