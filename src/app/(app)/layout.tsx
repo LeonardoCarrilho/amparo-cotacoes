@@ -7,6 +7,9 @@ import { sair } from "../entrar/acoes";
 import { BarraInferior, MenuInferior, MenuTopo } from "./Menu";
 
 // Telas internas: dados de clientes, fora dos buscadores.
+// Tela com login: depende de quem está logado, então não é pré-renderizada (guia do Next: "Opting out").
+export const instant = false;
+
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 async function Usuario() {

@@ -5,6 +5,9 @@ import { clienteDoUsuario } from "@/servidor/supabase";
 import { ETAPAS, formatarDataHora, formatarReais } from "@/ui/formato";
 import { SeletorEtapa } from "./SeletorEtapa";
 
+// Tela com login: depende de quem está logado, então não é pré-renderizada (guia do Next: "Opting out").
+export const instant = false;
+
 export const metadata: Metadata = { title: "Funil" };
 
 export default async function Funil() {
