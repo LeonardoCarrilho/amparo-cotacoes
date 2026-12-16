@@ -57,7 +57,7 @@ export async function gerarCotacao(id: string, ajustes: unknown): Promise<{ erro
     .single();
   if (error || !data) {
     // 42501 = a regra de segurança do banco barrou (ex.: negociação de outro vendedor).
-    if (error?.code === "42501") return { erro: "Você não pode gerar cotação nesta negociação: ela é de outro vendedor." };
+    if (error?.code === "42501") return { erro: "Só o vendedor dono desta negociação pode gerar cotação nela." };
     return { erro: "Não foi possível gravar a cotação. Tente de novo em instantes." };
   }
 
