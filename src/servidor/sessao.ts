@@ -1,5 +1,6 @@
 // Camada de acesso: quem está logado. Toda tela interna passa por aqui.
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { clienteDoUsuario } from "./supabase";
@@ -13,7 +14,8 @@ export interface Usuario {
 }
 
 /** Usuário logado ou null. Valida o token no Supabase (getUser), não só lê o cookie. */
-export async function usuarioAtual(): Promise<Usuario | null> {
+// cache: uma consulta só por requisição, mesmo com o menu do topo e o lateral pedindo.
+export const usuarioAtual = cache(async (): Promise<Usuario | null> => {
   // Marca a tela como dinâmica antes de o Supabase ler a hora atual (validade do token).
   await connection();
   const supabase = await clienteDoUsuario();
@@ -26,7 +28,7 @@ export async function usuarioAtual(): Promise<Usuario | null> {
     .single();
   if (!perfil || !perfil.ativo) return null;
   return { id: perfil.id, nome: perfil.nome, email: perfil.email, whatsapp: perfil.whatsapp, papel: perfil.papel };
-}
+});
 
 /** Exige login: sem usuário, volta para a tela de entrada. */
 export async function exigirUsuario(): Promise<Usuario> {

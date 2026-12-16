@@ -14,19 +14,28 @@ function ativo(caminho: string, href: string) {
   return caminho === href || caminho.startsWith(`${href}/`);
 }
 
-/** Menu do topo (telas largas). */
-export function MenuTopo({ admin }: { admin: boolean }) {
+const CONFIGURACAO = {
+  href: "/configuracao",
+  rotulo: "Configuração",
+  icone: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1",
+};
+
+/** Menu lateral (telas largas): os mesmos atalhos da barra do celular, com ícone e texto. */
+export function MenuLateral({ admin = false }: { admin?: boolean }) {
   const caminho = usePathname();
-  const itens = admin ? [...ITENS, { href: "/configuracao", rotulo: "Configuração", icone: "" }] : ITENS;
+  const itens = admin ? [...ITENS, CONFIGURACAO] : ITENS;
   return (
-    <ul className="hidden items-center gap-1 md:flex">
+    <ul className="flex flex-col gap-1">
       {itens.map((i) => (
         <li key={i.href}>
           <Link
             href={i.href}
             aria-current={ativo(caminho, i.href) ? "page" : undefined}
-            className="flex min-h-11 items-center rounded-lg px-3 font-medium text-white/90 hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:text-petroleo"
+            className="flex min-h-11 items-center gap-3 rounded-lg px-3 font-medium text-white/90 hover:bg-white/10 aria-[current=page]:bg-white aria-[current=page]:font-bold aria-[current=page]:text-petroleo"
           >
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+              <path d={i.icone} />
+            </svg>
             {i.rotulo}
           </Link>
         </li>
