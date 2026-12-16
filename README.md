@@ -5,6 +5,11 @@ preço reais, gera a cotação e envia ao cliente uma proposta pública com a ma
 Feito para o teste prático de Full Stack Júnior da Liga, com IA (Claude Code) como coautora dos
 commits.
 
+## Documentos
+
+- [Manual de como cotar, com imagens](docs/MANUAL.md)
+- [Observações e decisões](docs/OBSERVACOES.md)
+
 ## O que tem
 
 - **Vendedor:** Início (resumo do dia), Funil (Novo lead → Cotação → Em negociação → Venda,
