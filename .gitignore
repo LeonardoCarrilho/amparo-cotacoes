@@ -45,3 +45,6 @@ next-env.d.ts
 
 # material do teste (confidencial, fica só local)
 /material/
+/public/dev/
+/test-results/
+/playwright-report/

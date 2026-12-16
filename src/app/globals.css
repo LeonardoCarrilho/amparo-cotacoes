@@ -1,26 +1,58 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Paleta Amparo. Contraste conferido no fundo branco:
+   petroleo #0E4A5A = 9,8:1 (texto e botões) | coral-escuro #B4412E = 5,6:1 (texto de destaque)
+   coral #E8664F só em fundos, bordas e ícones (3,2:1, acima dos 3:1 exigidos para não texto). */
+@theme {
+  --color-petroleo: #0e4a5a;
+  --color-petroleo-escuro: #08323d;
+  --color-petroleo-claro: #e6f0f2;
+  --color-coral: #e8664f;
+  --color-coral-escuro: #b4412e;
+  --color-coral-claro: #fdeeea;
+  --color-tinta: #1b2529;
+  --color-suave: #4d5b60;
+  --color-linha: #c9d3d6;
+  --color-fundo: #f5f7f8;
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  color: var(--color-tinta);
+  background: var(--color-fundo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Foco sempre visível (WCAG 2.4.7 e 2.4.11). */
+:focus-visible {
+  outline: 3px solid var(--color-coral-escuro);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .botao {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-petroleo px-4 font-semibold text-white hover:bg-petroleo-escuro disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .botao-secundario {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-petroleo bg-white px-4 font-semibold text-petroleo hover:bg-petroleo-claro disabled:opacity-60;
+  }
+  .campo {
+    @apply min-h-11 w-full rounded-lg border border-suave bg-white px-3 text-base text-tinta;
+  }
+  .rotulo {
+    @apply mb-1 block text-sm font-semibold;
+  }
+  .cartao {
+    @apply rounded-xl border border-linha bg-white p-4;
+  }
+  .erro-campo {
+    @apply mt-1 text-sm text-coral-escuro;
+  }
 }
