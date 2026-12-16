@@ -4,7 +4,7 @@ import { exigirAdmin } from "@/servidor/sessao";
 import { clienteDoUsuario } from "@/servidor/supabase";
 import { nomeDoTipo } from "@/ui/formato";
 import { apagarPlano, criarPlano } from "../acoes";
-import { Aviso, Cabecalho, FormApagar } from "../comum";
+import { Aviso, Cabecalho, FormApagar, BotaoApagar } from "../comum";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Planos · Configuração" };
@@ -33,7 +33,11 @@ export default async function Planos({ searchParams }: PageProps<"/configuracao/
                 {regs?.filter((r) => r.plano_id === p.id).length ?? 0} regionais
               </p>
             </div>
-            <FormApagar acao={apagarPlano} id={p.id} rotulo={p.nome} />
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/configuracao/planos/${p.id}`} className="botao" aria-label={`Abrir o plano ${p.nome}`}>Abrir</Link>
+              <BotaoApagar id={p.id} rotulo={p.nome} />
+            </div>
+            <FormApagar acao={apagarPlano} id={p.id} />
           </li>
         ))}
       </ul>

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { exigirUsuario } from "@/servidor/sessao";
 import { clienteDoUsuario } from "@/servidor/supabase";
-import { ETAPAS, UFS, placaValida, reaisParaCentavos } from "@/ui/formato";
+import { ETAPAS, UFS, hojeEmBrasilia, placaValida, reaisParaCentavos } from "@/ui/formato";
 
 export interface EstadoNova {
   erros?: Record<string, string>;
@@ -66,8 +66,14 @@ export async function mudarEtapa(form: FormData) {
   const id = texto(form, "id");
   const etapa = texto(form, "etapa");
   if (!ETAPAS.some((e) => e.id === etapa)) return;
+  // Venda pede a data (pode ser de outro dia, mas não do futuro). Outras etapas limpam a data.
+  let vendida_em: string | null = null;
+  if (etapa === "venda") {
+    vendida_em = texto(form, "vendida_em") || hojeEmBrasilia();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(vendida_em) || vendida_em > hojeEmBrasilia()) return;
+  }
   const supabase = await clienteDoUsuario();
-  await supabase.from("negociacoes").update({ etapa }).eq("id", id);
+  await supabase.from("negociacoes").update({ etapa, vendida_em }).eq("id", id);
   revalidatePath("/negociacoes");
   revalidatePath(`/negociacoes/${id}`);
   revalidatePath("/inicio");

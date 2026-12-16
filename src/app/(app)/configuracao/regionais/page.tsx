@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { exigirAdmin } from "@/servidor/sessao";
 import { clienteDoUsuario } from "@/servidor/supabase";
 import { apagarRegional, salvarRegional } from "../acoes";
-import { Aviso, Cabecalho, FormApagar } from "../comum";
+import { Aviso, Cabecalho, FormApagar, BotaoApagar } from "../comum";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Regionais · Configuração" };
@@ -30,7 +30,10 @@ function FormRegional({ r }: { r?: Regional }) {
         <label htmlFor={`ordem-${k}`} className="rotulo">Ordem</label>
         <input id={`ordem-${k}`} name="ordem" inputMode="numeric" defaultValue={r?.ordem ?? 0} className="campo" />
       </div>
-      <button type="submit" className="botao">{r ? "Salvar alterações" : "Adicionar"}</button>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="botao">{r ? "Salvar alterações" : "Adicionar"}</button>
+        {r && <BotaoApagar id={r.id} rotulo={r.nome} />}
+      </div>
     </form>
   );
 }
@@ -49,7 +52,7 @@ export default async function Regionais({ searchParams }: PageProps<"/configurac
         {data?.map((r) => (
           <li key={r.id} className="cartao grid gap-3">
             <FormRegional r={r} />
-            <FormApagar acao={apagarRegional} id={r.id} rotulo={r.nome} />
+            <FormApagar acao={apagarRegional} id={r.id} />
           </li>
         ))}
       </ul>

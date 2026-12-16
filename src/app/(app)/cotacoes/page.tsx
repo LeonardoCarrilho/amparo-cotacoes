@@ -27,10 +27,11 @@ export default async function Cotacoes() {
   const supabase = await clienteDoUsuario();
   const { data, error } = await supabase
     .from("cotacoes")
-    .select("numero, status, plano_escolhido, criada_em, valida_ate, retrato")
+    .select("numero, status, plano_escolhido, criada_em, valida_ate, retrato, cotacoes_canceladas(cotacao_id)")
     .order("numero", { ascending: false })
     .limit(200);
-  const cotacoes = (data ?? []) as { numero: number; status: string; plano_escolhido: string | null; criada_em: string; valida_ate: string; retrato: RetratoResumo }[];
+  const cotacoes = (data ?? []) as { numero: number; status: string; plano_escolhido: string | null; criada_em: string; valida_ate: string; retrato: RetratoResumo; cotacoes_canceladas: unknown }[];
+  const cancelada = (x: unknown) => (Array.isArray(x) ? x.length > 0 : Boolean(x));
 
   return (
     <>
@@ -47,7 +48,10 @@ export default async function Cotacoes() {
           {cotacoes.map((c) => (
             <li key={c.numero}>
               <Link href={`/cotacoes/${c.numero}`} className="grid gap-1 px-4 py-3 hover:bg-petroleo-claro sm:grid-cols-[8rem_1fr_auto] sm:items-center sm:gap-4">
-                <span className="font-bold text-petroleo underline">Nº {c.numero}</span>
+                <span>
+                  <span className="font-bold text-petroleo underline">Nº {c.numero}</span>
+                  {cancelada(c.cotacoes_canceladas) && <span className="ml-2 rounded-full bg-coral-claro px-2 py-0.5 text-xs font-bold text-coral-escuro">Cancelada</span>}
+                </span>
                 <span>
                   <span className="font-semibold">{c.retrato.cliente.nome}</span>
                   <span className="block text-sm text-suave">{c.retrato.veiculo.marca} · {c.retrato.veiculo.modelo}</span>

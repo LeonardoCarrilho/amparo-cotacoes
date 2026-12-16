@@ -8,6 +8,7 @@ import { createClient } from "@supabase/supabase-js";
 import { Logo } from "@/ui/Logo";
 import { Arco } from "@/ui/Arco";
 import { Valor } from "@/ui/Valor";
+import { Desconto } from "@/ui/Desconto";
 import { formatarData, formatarReais, hojeEmBrasilia, nomeDoTipo } from "@/ui/formato";
 import type { EntradaCotacao, ResultadoCotacao } from "@/motor/tipos";
 
@@ -44,6 +45,7 @@ interface Proposta {
   numero: number;
   retrato: Retrato;
   valida_ate: string;
+  cancelada: boolean;
 }
 
 async function lerProposta(token: string): Promise<Proposta | null> {
@@ -56,7 +58,7 @@ async function lerProposta(token: string): Promise<Proposta | null> {
   );
   const { data } = await supabase.rpc("proposta_por_token", { p_token: token });
   const linha = Array.isArray(data) ? data[0] : null;
-  return linha ? { numero: Number(linha.numero), retrato: linha.retrato as Retrato, valida_ate: linha.valida_ate } : null;
+  return linha ? { numero: Number(linha.numero), retrato: linha.retrato as Retrato, valida_ate: linha.valida_ate, cancelada: Boolean(linha.cancelada) } : null;
 }
 
 /** Número para o wa.me: só dígitos, com o 55 do Brasil quando faltar. */
@@ -92,6 +94,26 @@ export default async function PaginaProposta({ params }: PageProps<"/p/[token]">
   const zapVendedor = numeroWhatsApp(r.vendedor.whatsapp);
   const textoVendedor = `Olá, ${r.vendedor.nome.split(" ")[0]}! Vi a proposta Amparo nº ${numeroFormatado}: ${link}`;
   const textoCompartilhar = `Proposta de proteção veicular Amparo nº ${numeroFormatado}: ${link}`;
+
+  // Cancelada: não mostra valores, só o aviso e o contato do vendedor.
+  if (proposta.cancelada) {
+    return (
+      <div className="px-3 py-4 sm:px-6 sm:py-10">
+        <main id="proposta" className="mx-auto max-w-xl overflow-hidden rounded-2xl border border-linha bg-white shadow-sm">
+          <header className="bg-petroleo px-4 py-4 sm:px-8"><Logo claro /></header>
+          <div className="space-y-4 px-4 py-6 sm:px-8">
+            <h1 className="text-2xl font-bold text-petroleo-escuro">Proposta cancelada</h1>
+            <p>A proposta nº {numeroFormatado} foi cancelada pelo consultor e não vale mais. Fale com {r.vendedor.nome.split(" ")[0]} para receber uma proposta atualizada.</p>
+            {zapVendedor && (
+              <a href={`https://wa.me/${zapVendedor}?text=${encodeURIComponent(textoVendedor)}`} target="_blank" rel="noopener noreferrer" className="botao">
+                Falar com o vendedor
+              </a>
+            )}
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   const v = r.veiculo;
   const veiculo = `${v.marca} ${v.modelo}${v.ano_modelo ? ` ${v.ano_modelo}` : ""}`;
@@ -158,11 +180,7 @@ export default async function PaginaProposta({ params }: PageProps<"/p/[token]">
                       <Valor centavos={p.mensalidade_final_centavos} porMes className="text-4xl" />
                       {p.selecionado && <Arco className="arco-desenha mt-0.5" />}
                     </p>
-                    {p.mensalidade_final_centavos !== p.mensalidade_original_centavos + p.adicionais_centavos && (
-                      <p className="text-sm text-suave">
-                        Antes do desconto: <s>{formatarReais(p.mensalidade_original_centavos + p.adicionais_centavos)}</s>
-                      </p>
-                    )}
+                    <Desconto antes={p.mensalidade_original_centavos + p.adicionais_centavos} depois={p.mensalidade_final_centavos} pct={p.cupom_pct} />
                     <ul className="mt-3 space-y-1 text-sm">
                       {p.servicos.slice(0, VISIVEIS).map((s) => (
                         <li key={s} className="flex gap-2"><Marca />{s}</li>

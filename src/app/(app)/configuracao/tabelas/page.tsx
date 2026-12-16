@@ -4,7 +4,7 @@ import { exigirAdmin } from "@/servidor/sessao";
 import { clienteDoUsuario } from "@/servidor/supabase";
 import { formatarData, formatarReais } from "@/ui/formato";
 import { apagarTabela, duplicarTabela } from "../acoes";
-import { Aviso, Cabecalho, FormApagar } from "../comum";
+import { Aviso, Cabecalho, FormApagar, BotaoApagar } from "../comum";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Tabelas de preço · Configuração" };
@@ -52,7 +52,11 @@ export default async function Tabelas({ searchParams }: PageProps<"/configuracao
                 <button type="submit" className="botao">Criar nova vigência</button>
               </form>
             </details>
-            <FormApagar acao={apagarTabela} id={t.id} rotulo={t.nome} />
+            <div className="flex flex-wrap gap-3">
+              <Link href={`/configuracao/tabelas/${t.id}`} className="botao" aria-label={`Abrir a tabela ${t.nome}`}>Abrir</Link>
+              <BotaoApagar id={t.id} rotulo={t.nome} />
+            </div>
+            <FormApagar acao={apagarTabela} id={t.id} />
           </li>
         ))}
       </ul>

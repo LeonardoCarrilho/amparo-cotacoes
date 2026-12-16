@@ -6,6 +6,8 @@ import { clienteDoUsuario } from "@/servidor/supabase";
 import { formatarCelular, formatarData, formatarDataHora, formatarReais } from "@/ui/formato";
 import type { EntradaCotacao, ResultadoCotacao } from "@/motor/tipos";
 import { LinkProposta } from "../LinkProposta";
+import { cancelarCotacao, restaurarCotacao } from "../acoes";
+import { BotaoConfirmar } from "../../configuracao/BotaoConfirmar";
 
 // Tela com login: depende de quem está logado, então não é pré-renderizada (guia do Next: "Opting out").
 export const instant = false;
@@ -29,12 +31,14 @@ export default async function PaginaCotacao({ params }: PageProps<"/cotacoes/[nu
   const supabase = await clienteDoUsuario();
   const { data: c } = await supabase
     .from("cotacoes")
-    .select("numero, status, motivo, token, valida_ate, negociacao_id, retrato")
+    .select("numero, status, motivo, token, valida_ate, negociacao_id, retrato, cotacoes_canceladas(cancelada_em)")
     .eq("numero", numero)
     .maybeSingle();
   if (!c) notFound();
   const r = c.retrato as Retrato;
   const res = r.resultado;
+  const canc = c.cotacoes_canceladas as unknown as { cancelada_em: string } | { cancelada_em: string }[] | null;
+  const canceladaEm = Array.isArray(canc) ? canc[0]?.cancelada_em : canc?.cancelada_em;
 
   return (
     <>
@@ -44,11 +48,29 @@ export default async function PaginaCotacao({ params }: PageProps<"/cotacoes/[nu
         Gerada em {formatarDataHora(r.gerada_em)} por {r.vendedor.nome} · válida até {formatarData(c.valida_ate)}
       </p>
 
-      <section aria-labelledby="t-proposta" className="cartao my-4 border-petroleo">
-        <h2 id="t-proposta" className="mb-2 text-lg font-bold">Proposta para o cliente</h2>
-        <p className="mb-3 text-sm text-suave">Link público, sem login. Envie ao cliente pelo WhatsApp.</p>
-        <LinkProposta token={c.token} />
-      </section>
+      {canceladaEm ? (
+        <section aria-labelledby="t-cancelada" className="cartao my-4 border-2 border-coral bg-coral-claro">
+          <h2 id="t-cancelada" className="text-lg font-bold text-coral-escuro">Cotação cancelada</h2>
+          <p className="mb-3">Cancelada em {formatarDataHora(canceladaEm)}. O link da proposta mostra ao cliente que ela foi cancelada, sem os valores. Ela não conta no Início.</p>
+          <form action={restaurarCotacao}>
+            <input type="hidden" name="numero" value={c.numero} />
+            <button type="submit" className="botao">Restaurar cotação</button>
+          </form>
+        </section>
+      ) : (
+        <section aria-labelledby="t-proposta" className="cartao my-4 border-petroleo">
+          <h2 id="t-proposta" className="mb-2 text-lg font-bold">Proposta para o cliente</h2>
+          <p className="mb-3 text-sm text-suave">Link público, sem login. Envie ao cliente pelo WhatsApp.</p>
+          <LinkProposta token={c.token} />
+          <form action={cancelarCotacao} className="mt-4 border-t border-linha pt-4">
+            <input type="hidden" name="numero" value={c.numero} />
+            <BotaoConfirmar pergunta={`Cancelar a cotação nº ${c.numero}? O cliente verá que a proposta foi cancelada. Você pode restaurar depois.`}>
+              Cancelar cotação
+            </BotaoConfirmar>
+            <p className="mt-1 text-sm text-suave">Gerou errado? Cancele e gere outra. A cotação continua no histórico e pode ser restaurada.</p>
+          </form>
+        </section>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-labelledby="t-cli" className="cartao">

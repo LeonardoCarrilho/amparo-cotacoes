@@ -79,13 +79,22 @@ export function FormNova({ bases }: { bases: { id: string; nome: string }[] }) {
     rodar<Opcao[]>({ tipo: tipoInicial.current }, setMarcas);
   }, []);
 
+  // Os campos de baixo acompanham a busca: marca e modelo na hora; ano e valor quando o ano é escolhido.
+  function limparAbaixo(nivel: "marca" | "modelo") {
+    if (nivel === "marca") setModelo("");
+    setAno(""); setValor(""); setCodigo("");
+  }
+
   function escolherMarca(code: string) {
     setFMarca(code); setFModelo(""); setFAno(""); setModelos([]); setAnos([]);
+    setMarca(marcas.find((o) => o.code === code)?.name ?? ""); limparAbaixo("marca");
     if (code) rodar<{ models?: Opcao[] } | Opcao[]>({ tipo, marca: code }, (d) => setModelos(Array.isArray(d) ? d : d.models ?? []));
   }
   function escolherModelo(code: string) {
     setFModelo(code); setFAno(""); setAnos([]);
-    if (code) rodar<Opcao[]>({ tipo, marca: fMarca, modelo: code }, setAnos);
+    setModelo(modelos.find((o) => o.code === code)?.name ?? ""); limparAbaixo("modelo");
+    // Na FIPE, o ano 32000 quer dizer "Zero km".
+    if (code) rodar<Opcao[]>({ tipo, marca: fMarca, modelo: code }, (d) => setAnos(d.map((o) => ({ ...o, name: o.name.replace(/^32000/, "Zero km") }))));
   }
   function escolherAno(code: string) {
     setFAno(code);

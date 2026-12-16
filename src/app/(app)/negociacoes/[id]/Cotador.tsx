@@ -4,6 +4,7 @@ import type { ResultadoCotacao } from "@/motor/tipos";
 import { CUPONS_VALIDOS } from "@/motor/cotar";
 import { Arco } from "@/ui/Arco";
 import { Valor } from "@/ui/Valor";
+import { Desconto } from "@/ui/Desconto";
 import { formatarReais, formatarData, centavosParaTexto, mascararReais, reaisParaCentavos } from "@/ui/formato";
 import { gerarCotacao, simular } from "./acoes";
 import type { Ajustes } from "@/servidor/cotacao";
@@ -148,11 +149,14 @@ export function Cotador({ negociacaoId, inicial, conflitos, nomes }: Props) {
                 <div>
                   <p className="text-sm font-semibold text-suave">Mensalidade</p>
                   <p className="inline-block"><Valor centavos={p.mensalidade_final_centavos} porMes className="text-4xl" />{escolhido && <Arco className="mt-0.5" />}</p>
-                  <p className="text-sm text-suave">
-                    Tabela {formatarReais(p.mensalidade_original_centavos)}
-                    {p.adicionais_centavos > 0 && ` + adicionais ${formatarReais(p.adicionais_centavos)}`}
-                    {descontou && p.cupom_pct ? ` − cupom ${p.cupom_pct}%` : ""}
-                  </p>
+                  {descontou && <Desconto antes={p.mensalidade_original_centavos + p.adicionais_centavos} depois={p.mensalidade_final_centavos} pct={p.cupom_pct} />}
+                  {/* Com desconto e sem adicionais, o valor de tabela já aparece riscado acima. */}
+                  {(!descontou || p.adicionais_centavos > 0) && (
+                    <p className="text-sm text-suave">
+                      Tabela {formatarReais(p.mensalidade_original_centavos)}
+                      {p.adicionais_centavos > 0 && ` + adicionais ${formatarReais(p.adicionais_centavos)}`}
+                    </p>
+                  )}
                 </div>
 
                 <div>

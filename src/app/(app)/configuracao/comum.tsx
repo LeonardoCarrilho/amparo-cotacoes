@@ -33,13 +33,22 @@ export async function Aviso({ searchParams }: { searchParams: Promise<Record<str
 }
 
 /** Formulário só com o botão de apagar, que pede confirmação antes (ação sem volta). */
-export function FormApagar({ acao, id, rotulo }: { acao: (f: FormData) => Promise<void>; id: string; rotulo: string }) {
+/**
+ * Apagar ao lado do Salvar: o formulário de apagar fica vazio fora do formulário de edição
+ * (HTML não aceita um form dentro de outro) e o botão aponta para ele pelo atributo form.
+ */
+export function FormApagar({ acao, id }: { acao: (f: FormData) => Promise<void>; id: string }) {
   return (
-    <form action={acao}>
+    <form id={`apagar-${id}`} action={acao} hidden>
       <input type="hidden" name="id" value={id} />
-      <BotaoConfirmar pergunta={`Apagar "${rotulo}"? Não dá para desfazer.`} aria-label={`Apagar ${rotulo}`}>
-        Apagar
-      </BotaoConfirmar>
     </form>
+  );
+}
+
+export function BotaoApagar({ id, rotulo }: { id: string; rotulo: string }) {
+  return (
+    <BotaoConfirmar form={`apagar-${id}`} pergunta={`Apagar "${rotulo}"? Não dá para desfazer.`} aria-label={`Apagar ${rotulo}`}>
+      Apagar
+    </BotaoConfirmar>
   );
 }

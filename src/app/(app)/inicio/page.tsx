@@ -14,20 +14,21 @@ export default async function Inicio() {
   const supabase = await clienteDoUsuario();
   const hoje = hojeEmBrasilia();
   const inicioDoDia = `${hoje}T00:00:00-03:00`; // Brasília não tem horário de verão desde 2019
-  const inicioDoMes = `${hoje.slice(0, 8)}01T00:00:00-03:00`;
 
   const conta = { count: "exact" as const, head: true };
-  const [abertas, cotacoesHoje, vendasHoje, vendasMes, recentes] = await Promise.all([
+  const [abertas, cotacoesHoje, canceladasHoje, vendasHoje, vendasMes, recentes] = await Promise.all([
     supabase.from("negociacoes").select("id", conta).not("etapa", "in", "(venda,perdida)"),
     supabase.from("cotacoes").select("id", conta).gte("criada_em", inicioDoDia),
-    supabase.from("negociacoes").select("id", conta).eq("etapa", "venda").gte("atualizado_em", inicioDoDia),
-    supabase.from("negociacoes").select("id", conta).eq("etapa", "venda").gte("atualizado_em", inicioDoMes),
+    // Canceladas não contam como proposta gerada.
+    supabase.from("cotacoes_canceladas").select("cotacao_id, cotacoes!inner(criada_em)", conta).gte("cotacoes.criada_em", inicioDoDia),
+    supabase.from("negociacoes").select("id", conta).eq("etapa", "venda").eq("vendida_em", hoje),
+    supabase.from("negociacoes").select("id", conta).eq("etapa", "venda").gte("vendida_em", `${hoje.slice(0, 8)}01`).lte("vendida_em", hoje),
     supabase.from("negociacoes").select("id, cliente_nome, marca, modelo, etapa, atualizado_em").order("atualizado_em", { ascending: false }).limit(5),
   ]);
 
   const numeros = [
     { rotulo: "Negociações abertas", valor: abertas.count, href: "/negociacoes" },
-    { rotulo: "Propostas geradas hoje", valor: cotacoesHoje.count, href: "/cotacoes" },
+    { rotulo: "Propostas geradas hoje", valor: cotacoesHoje.count === null ? null : cotacoesHoje.count - (canceladasHoje.count ?? 0), href: "/cotacoes" },
     { rotulo: "Vendas hoje", valor: vendasHoje.count, href: "/negociacoes" },
     { rotulo: "Vendas no mês", valor: vendasMes.count, href: "/negociacoes" },
   ];

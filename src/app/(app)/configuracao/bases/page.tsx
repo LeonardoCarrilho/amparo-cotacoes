@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { exigirAdmin } from "@/servidor/sessao";
 import { clienteDoUsuario } from "@/servidor/supabase";
 import { apagarBase, salvarBase } from "../acoes";
-import { Aviso, Cabecalho, FormApagar } from "../comum";
+import { Aviso, Cabecalho, FormApagar, BotaoApagar } from "../comum";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Bases · Configuração" };
@@ -43,7 +43,10 @@ function FormBase({ b, regionais }: { b?: Base; regionais: { id: string; nome: s
           ))}
         </div>
       </fieldset>
-      <div><button type="submit" className="botao">{b ? "Salvar alterações" : "Adicionar"}</button></div>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="botao">{b ? "Salvar alterações" : "Adicionar"}</button>
+        {b && <BotaoApagar id={b.id} rotulo={b.nome} />}
+      </div>
     </form>
   );
 }
@@ -65,7 +68,7 @@ export default async function Bases({ searchParams }: PageProps<"/configuracao/b
         {bases?.map((b) => (
           <li key={b.id} className="cartao grid gap-3">
             <FormBase b={{ ...b, regionais: ligacoes?.filter((l) => l.base_id === b.id).map((l) => l.regional_id) ?? [] }} regionais={regionais ?? []} />
-            <FormApagar acao={apagarBase} id={b.id} rotulo={b.nome} />
+            <FormApagar acao={apagarBase} id={b.id} />
           </li>
         ))}
       </ul>

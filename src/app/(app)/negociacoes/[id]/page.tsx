@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { exigirUsuario } from "@/servidor/sessao";
 import { clienteDoUsuario } from "@/servidor/supabase";
 import { cotarNegociacao, lerNegociacao, nomesDaCotacao } from "@/servidor/cotacao";
-import { formatarCelular, formatarDataHora, formatarReais, nomeDaEtapa, nomeDoTipo } from "@/ui/formato";
+import { formatarCelular, formatarData, formatarDataHora, formatarReais, nomeDaEtapa, nomeDoTipo } from "@/ui/formato";
 import { SeletorEtapa } from "../SeletorEtapa";
 import { Cotador } from "./Cotador";
 
@@ -54,9 +54,9 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
           <p>FIPE {formatarReais(n.valor_fipe_centavos)} · {n.uf}{n.placa ? ` · placa ${n.placa}` : ""}</p>
         </section>
         <section aria-labelledby="t-etapa" className="cartao">
-          <h2 id="t-etapa" className="font-bold">Etapa: {nomeDaEtapa(n.etapa)}</h2>
+          <h2 id="t-etapa" className="font-bold">Etapa: {nomeDaEtapa(n.etapa)}{n.etapa === "venda" && n.vendida_em ? ` em ${formatarData(n.vendida_em)}` : ""}</h2>
           <p className="mb-2 text-sm text-suave">Base {nomes.base}</p>
-          <SeletorEtapa id={n.id} etapa={n.etapa} rotulo={n.cliente_nome} />
+          <SeletorEtapa id={n.id} etapa={n.etapa} rotulo={n.cliente_nome} vendidaEm={n.vendida_em} />
         </section>
       </div>
 

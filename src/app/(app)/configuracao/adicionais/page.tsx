@@ -3,7 +3,7 @@ import { exigirAdmin } from "@/servidor/sessao";
 import { clienteDoUsuario } from "@/servidor/supabase";
 import { centavosParaTexto } from "@/ui/formato";
 import { apagarAdicional, salvarAdicional } from "../acoes";
-import { Aviso, Cabecalho, FormApagar } from "../comum";
+import { Aviso, Cabecalho, FormApagar, BotaoApagar } from "../comum";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Adicionais · Configuração" };
@@ -44,7 +44,10 @@ function FormAdicional({ a, todos }: { a?: Adicional; todos: Adicional[] }) {
           ))}
         </div>
       </fieldset>
-      <div><button type="submit" className="botao">{a ? "Salvar alterações" : "Adicionar"}</button></div>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="botao">{a ? "Salvar alterações" : "Adicionar"}</button>
+        {a && <BotaoApagar id={a.id} rotulo={a.nome} />}
+      </div>
     </form>
   );
 }
@@ -66,7 +69,7 @@ export default async function Adicionais({ searchParams }: PageProps<"/configura
         {todos.map((a) => (
           <li key={a.id} className="cartao grid gap-3">
             <FormAdicional a={a} todos={todos} />
-            <FormApagar acao={apagarAdicional} id={a.id} rotulo={a.nome} />
+            <FormApagar acao={apagarAdicional} id={a.id} />
           </li>
         ))}
       </ul>

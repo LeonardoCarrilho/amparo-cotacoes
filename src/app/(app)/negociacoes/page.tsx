@@ -15,7 +15,7 @@ export default async function Funil() {
   const supabase = await clienteDoUsuario();
   const { data, error } = await supabase
     .from("negociacoes")
-    .select("id, cliente_nome, marca, modelo, valor_fipe_centavos, etapa, atualizado_em, perfis(nome)")
+    .select("id, cliente_nome, marca, modelo, valor_fipe_centavos, etapa, vendida_em, atualizado_em, perfis(nome)")
     .order("atualizado_em", { ascending: false })
     .limit(500);
   const negociacoes = data ?? [];
@@ -56,7 +56,7 @@ export default async function Funil() {
                         FIPE {formatarReais(Number(n.valor_fipe_centavos))} · {formatarDataHora(n.atualizado_em)}
                         {usuario.papel === "admin" && (n.perfis as unknown as { nome: string } | null)?.nome ? ` · ${(n.perfis as unknown as { nome: string }).nome}` : ""}
                       </p>
-                      <SeletorEtapa id={n.id} etapa={n.etapa} rotulo={n.cliente_nome} />
+                      <SeletorEtapa id={n.id} etapa={n.etapa} rotulo={n.cliente_nome} vendidaEm={n.vendida_em} />
                     </li>
                   ))}
                 </ul>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { exigirAdmin } from "@/servidor/sessao";
 import { clienteDoUsuario } from "@/servidor/supabase";
 import { apagarServico, salvarServico } from "../acoes";
-import { Aviso, Cabecalho, FormApagar } from "../comum";
+import { Aviso, Cabecalho, FormApagar, BotaoApagar } from "../comum";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Serviços · Configuração" };
@@ -34,7 +34,10 @@ function FormServico({ s }: { s?: Servico }) {
         <label htmlFor={`desc-${k}`} className="rotulo">Descrição</label>
         <textarea id={`desc-${k}`} name="descricao" rows={2} defaultValue={s?.descricao ?? ""} className="campo py-2" />
       </div>
-      <div><button type="submit" className="botao">{s ? "Salvar alterações" : "Adicionar"}</button></div>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="botao">{s ? "Salvar alterações" : "Adicionar"}</button>
+        {s && <BotaoApagar id={s.id} rotulo={s.nome} />}
+      </div>
     </form>
   );
 }
@@ -56,7 +59,7 @@ export default async function Servicos({ searchParams }: PageProps<"/configuraca
         {data?.map((s) => (
           <li key={s.id} className="cartao grid gap-3">
             <FormServico s={s} />
-            <FormApagar acao={apagarServico} id={s.id} rotulo={s.nome} />
+            <FormApagar acao={apagarServico} id={s.id} />
           </li>
         ))}
       </ul>

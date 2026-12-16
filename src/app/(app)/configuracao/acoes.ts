@@ -257,8 +257,19 @@ export async function salvarPlano(f: FormData) {
 export async function apagarPlano(f: FormData) {
   await exigirAdmin();
   const supabase = await clienteDoUsuario();
-  const { error } = await supabase.from("planos").delete().eq("id", txt(f, "id"));
-  if (error) voltar("/configuracao/planos", erroDoBanco(error), true);
+  const caminho = "/configuracao/planos";
+  const id = txt(f, "id");
+  // Plano em uso não se apaga: sem ele, as cotações novas ficariam sem plano.
+  const [planos, faixas, cotacoes] = await Promise.all([
+    supabase.from("planos").select("id", { count: "exact", head: true }),
+    supabase.from("faixas").select("id", { count: "exact", head: true }).not(`mensalidades->>${id}`, "is", null),
+    supabase.from("cotacoes").select("id", { count: "exact", head: true }).eq("plano_escolhido", id),
+  ]);
+  if ((planos.count ?? 0) <= 1) voltar(caminho, "este é o único plano. Sem nenhum plano, nenhuma cotação teria o que oferecer.", true);
+  if ((faixas.count ?? 0) > 0) voltar(caminho, `o plano tem mensalidade em ${faixas.count} faixas das tabelas de preço. Tire o preço dele das tabelas antes de apagar.`, true);
+  if ((cotacoes.count ?? 0) > 0) voltar(caminho, "o plano foi escolhido em cotações já geradas. Para parar de oferecê-lo, tire o preço dele das tabelas.", true);
+  const { error } = await supabase.from("planos").delete().eq("id", id);
+  if (error) voltar(caminho, erroDoBanco(error), true);
   voltar("/configuracao/planos", "Plano apagado. As cotações antigas continuam com o retrato delas.");
 }
 

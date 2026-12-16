@@ -29,6 +29,7 @@ export interface Negociacao {
   uf: string | null;
   base_id: string;
   etapa: string;
+  vendida_em: string | null;
   criado_em: string;
   atualizado_em: string;
 }
