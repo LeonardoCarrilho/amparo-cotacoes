@@ -17,7 +17,7 @@ export default async function Inicio() {
 
   const conta = { count: "exact" as const, head: true };
   const [abertas, cotacoesHoje, canceladasHoje, vendasHoje, vendasMes, recentes] = await Promise.all([
-    supabase.from("negociacoes").select("id", conta).not("etapa", "in", "(venda,perdida)"),
+    supabase.from("negociacoes").select("id", conta).not("etapa", "in", "(venda,perdida,cancelada)"),
     supabase.from("cotacoes").select("id", conta).gte("criada_em", inicioDoDia),
     // Canceladas não contam como proposta gerada.
     supabase.from("cotacoes_canceladas").select("cotacao_id, cotacoes!inner(criada_em)", conta).gte("cotacoes.criada_em", inicioDoDia),

@@ -55,7 +55,11 @@ export async function gerarCotacao(id: string, ajustes: unknown): Promise<{ erro
     })
     .select("numero")
     .single();
-  if (error || !data) return { erro: "Não foi possível gravar a cotação. Tente de novo." };
+  if (error || !data) {
+    // 42501 = a regra de segurança do banco barrou (ex.: negociação de outro vendedor).
+    if (error?.code === "42501") return { erro: "Você não pode gerar cotação nesta negociação: ela é de outro vendedor." };
+    return { erro: "Não foi possível gravar a cotação. Tente de novo em instantes." };
+  }
 
   if (n.etapa === "novo_lead") await supabase.from("negociacoes").update({ etapa: "cotacao" }).eq("id", n.id);
   revalidatePath("/cotacoes");

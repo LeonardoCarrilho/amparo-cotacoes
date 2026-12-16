@@ -7,6 +7,7 @@ export const ETAPAS = [
   { id: "em_negociacao", nome: "Em negociação" },
   { id: "venda", nome: "Venda" },
   { id: "perdida", nome: "Perdida" },
+  { id: "cancelada", nome: "Cancelada" },
 ] as const;
 export type Etapa = (typeof ETAPAS)[number]["id"];
 export const nomeDaEtapa = (id: string) => ETAPAS.find((e) => e.id === id)?.nome ?? id;

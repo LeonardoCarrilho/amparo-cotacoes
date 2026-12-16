@@ -20,12 +20,13 @@ export default async function Usuarios({ searchParams }: PageProps<"/configuraca
       <ul className="grid gap-3">
         {data?.map((u) => (
           <li key={u.id} className="cartao">
+            {/* E-mail como título do cartão: assim os campos abaixo ficam todos na mesma linha. */}
+            <p className="mb-3 break-all font-semibold">{u.email}{u.id === eu.id ? " (você)" : ""}</p>
             <form action={salvarUsuario} className="grid gap-3 sm:grid-cols-[1fr_1fr_10rem_auto_auto] sm:items-end">
               <input type="hidden" name="id" value={u.id} />
               <div>
                 <label htmlFor={`nome-${u.id}`} className="rotulo">Nome</label>
                 <input id={`nome-${u.id}`} name="nome" required defaultValue={u.nome} className="campo" />
-                <p className="mt-1 break-all text-sm text-suave">{u.email}{u.id === eu.id ? " (você)" : ""}</p>
               </div>
               <div>
                 <label htmlFor={`wa-${u.id}`} className="rotulo">WhatsApp</label>

@@ -23,7 +23,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
   const [{ resultado }, { data: adicionais }, { data: cotacoes }] = await Promise.all([
     cotarNegociacao(supabase, n, { plano: null, adicionais: {}, adesoes: {}, cupom: null }),
     supabase.from("adicionais").select("id, conflita_com"),
-    supabase.from("cotacoes").select("numero, status, plano_escolhido, criada_em").eq("negociacao_id", n.id).order("criada_em", { ascending: false }),
+    supabase.from("cotacoes").select("numero, status, plano_escolhido, criada_em, cotacoes_canceladas(cotacao_id)").eq("negociacao_id", n.id).order("criada_em", { ascending: false }),
   ]);
   const nomes = await nomesDaCotacao(supabase, resultado, n.base_id);
 
@@ -69,7 +69,12 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
             {cotacoes.map((c) => (
               <li key={c.numero}>
                 <Link href={`/cotacoes/${c.numero}`} className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-4 py-2 hover:bg-petroleo-claro">
-                  <span className="font-semibold text-petroleo underline">Cotação nº {c.numero}</span>
+                  <span>
+                    <span className="font-semibold text-petroleo underline">Cotação nº {c.numero}</span>
+                    {(Array.isArray(c.cotacoes_canceladas) ? c.cotacoes_canceladas.length > 0 : Boolean(c.cotacoes_canceladas)) && (
+                      <span className="ml-2 rounded-full bg-coral-claro px-2 py-0.5 text-xs font-bold text-coral-escuro">Cancelada</span>
+                    )}
+                  </span>
                   <span className="text-sm text-suave">
                     {formatarDataHora(c.criada_em)} · {c.status === "ok" ? "com planos" : "fora da tabela"}
                   </span>
