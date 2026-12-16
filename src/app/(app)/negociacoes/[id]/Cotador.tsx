@@ -14,9 +14,11 @@ interface Props {
   inicial: ResultadoCotacao;
   conflitos: Record<string, string[]>;
   nomes: { regional: string | null; tabela: string | null; categoria: string | null };
+  /** Preenchido quando quem vê não é o dono da negociação: só o dono gera cotação (regra do banco). */
+  outroDono?: string | null;
 }
 
-export function Cotador({ negociacaoId, inicial, conflitos, nomes }: Props) {
+export function Cotador({ negociacaoId, inicial, conflitos, nomes, outroDono }: Props) {
   const [resultado, setResultado] = useState(inicial);
   const [ajustes, setAjustes] = useState<Ajustes>({ plano: null, adicionais: {}, adesoes: {}, cupom: null });
   const [textoAdesao, setTextoAdesao] = useState<Record<string, string>>({});
@@ -54,7 +56,7 @@ export function Cotador({ negociacaoId, inicial, conflitos, nomes }: Props) {
           Regional {nomes.regional} · {nomes.tabela}{nomes.categoria ? ` · categoria ${nomes.categoria}` : ""}
         </p>
         <p className="mt-3">Mesmo assim, a cotação pode ser gravada sem planos, com o motivo, para ficar no histórico.</p>
-        <BotaoGerar gerar={gerar} gerando={gerando} erro={erroGerar} texto="Gravar cotação fora da tabela" />
+        {outroDono ? <AvisoDono nome={outroDono} /> : <BotaoGerar gerar={gerar} gerando={gerando} erro={erroGerar} texto="Gravar cotação fora da tabela" />}
       </section>
     );
   }
@@ -234,7 +236,7 @@ export function Cotador({ negociacaoId, inicial, conflitos, nomes }: Props) {
           Válida até {formatarData(ok.valida_ate)}.
         </p>
         <p className="mt-1 text-sm text-suave">Ao gerar, a cotação recebe um número e não muda mais, mesmo que a tabela mude depois.</p>
-        <BotaoGerar gerar={gerar} gerando={gerando || calculando} erro={erroGerar} texto="Gerar cotação" />
+        {outroDono ? <AvisoDono nome={outroDono} /> : <BotaoGerar gerar={gerar} gerando={gerando || calculando} erro={erroGerar} texto="Gerar cotação" />}
       </div>
     </section>
   );
@@ -252,5 +254,14 @@ function BotaoGerar({ gerar, gerando, erro, texto }: { gerar: () => void; gerand
       </button>
       <p id="erro-gerar" role="alert" className="erro-campo min-h-5">{erro}</p>
     </div>
+  );
+}
+
+/** No lugar do botão Gerar, para quem não é o dono: o admin vê os valores, mas quem cota é o vendedor. */
+function AvisoDono({ nome }: { nome: string }) {
+  return (
+    <p className="mt-3 rounded-lg bg-petroleo-claro p-3 text-sm">
+      Só {nome}, dono(a) desta negociação, gera a cotação. Você pode simular os valores aqui.
+    </p>
   );
 }

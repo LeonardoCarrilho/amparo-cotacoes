@@ -15,15 +15,16 @@ export const metadata: Metadata = { title: "Cotar negociação" };
 
 export default async function PaginaNegociacao({ params }: PageProps<"/negociacoes/[id]">) {
   const { id } = await params;
-  await exigirUsuario();
+  const eu = await exigirUsuario();
   const supabase = await clienteDoUsuario();
   const n = await lerNegociacao(supabase, id);
   if (!n) notFound();
 
-  const [{ resultado }, { data: adicionais }, { data: cotacoes }] = await Promise.all([
+  const [{ resultado }, { data: adicionais }, { data: cotacoes }, { data: dono }] = await Promise.all([
     cotarNegociacao(supabase, n, { plano: null, adicionais: {}, adesoes: {}, cupom: null }),
     supabase.from("adicionais").select("id, conflita_com"),
     supabase.from("cotacoes").select("numero, status, plano_escolhido, criada_em, cotacoes_canceladas(cotacao_id)").eq("negociacao_id", n.id).order("criada_em", { ascending: false }),
+    supabase.from("perfis").select("nome").eq("id", n.vendedor_id).maybeSingle(),
   ]);
   const nomes = await nomesDaCotacao(supabase, resultado, n.base_id);
 
@@ -60,7 +61,7 @@ export default async function PaginaNegociacao({ params }: PageProps<"/negociaco
         </section>
       </div>
 
-      <Cotador negociacaoId={n.id} inicial={resultado} conflitos={conflitos} nomes={nomes} />
+      <Cotador negociacaoId={n.id} inicial={resultado} conflitos={conflitos} nomes={nomes} outroDono={n.vendedor_id === eu.id ? null : (dono?.nome ?? "o vendedor")} />
 
       <section aria-labelledby="t-cotacoes" className="mt-8">
         <h2 id="t-cotacoes" className="text-xl font-bold">Cotações desta negociação</h2>

@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Amparo — motor de cotações de proteção veicular
 
-## Getting Started
+Sistema em que o vendedor cadastra o cliente e o veículo, compara os planos com as tabelas de
+preço reais, gera a cotação e envia ao cliente uma proposta pública com a marca **Amparo**.
+Feito para o teste prático de Full Stack Júnior da Liga, com IA (Claude Code) como coautora dos
+commits.
 
-First, run the development server:
+## O que tem
+
+- **Vendedor:** Início (resumo do dia), Funil (Novo lead → Cotação → Em negociação → Venda,
+  Perdida ou Cancelada), Nova negociação com busca na FIPE, Cotar (planos lado a lado,
+  adicionais, cupom, adesão combinada), cotação gravada como retrato e histórico.
+- **Proposta pública** em `/p/[token]`: abre sem login, funciona no celular e tem botões de
+  WhatsApp.
+- **Configuração (admin):** regionais, bases, serviços, adicionais, planos, tabelas de preço e
+  usuários.
+- **Motor de cálculo** puro em `src/motor/`, com as regras R1–R26 do manual e testes com os
+  10 casos de conferência.
+
+## Tecnologias
+
+Next.js 16 (App Router), TypeScript, Tailwind CSS 4 e Supabase (Postgres, Auth e RLS). Testes
+com Vitest (motor e banco) e Playwright + axe (acessibilidade WCAG 2.2 AA).
+
+## Como rodar
+
+Pré-requisitos: Node.js 20 ou mais novo e um projeto no Supabase.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env      # preencha as variáveis (veja os comentários no arquivo)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Coloque o `dados.json` do teste em `material/dados.json` (a pasta fica fora do Git), depois:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run migrar   # cria tabelas, regras de acesso (RLS) e funções no banco
+npm run seed     # carrega o dados.json e cria os usuários de teste
+npm run dev      # http://localhost:3000
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Usuários de teste criados pelo seed: `vendedor@amparo.test` e `admin@amparo.test`, com as senhas
+de `SEED_SENHA_VENDEDOR` e `SEED_SENHA_ADMIN`.
 
-## Learn More
+## Testes
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm test         # motor (10 casos de conferência e regras) e banco (RLS)
+npm run e2e      # acessibilidade com axe, no celular e no desktop (veja E2E_* no .env.example)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Os testes que usam o `dados.json` são pulados se o arquivo não estiver em `material/`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Segurança
 
-## Deploy on Vercel
+- Toda tela interna exige login (`src/proxy.ts` e `exigirUsuario` no servidor).
+- As regras de acesso ficam no banco (RLS): o vendedor só vê as próprias negociações, só o dono
+  gera cotação na negociação, e a cotação gravada não pode ser alterada.
+- A chave secreta do Supabase só é usada no servidor e nos scripts; nunca vai para o navegador.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Publicar
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Na Vercel, cadastre as mesmas variáveis do `.env.example` (menos `SUPABASE_DB_URL` e `SEED_*`,
+que são só da máquina local) e publique o repositório.

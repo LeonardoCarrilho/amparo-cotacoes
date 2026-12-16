@@ -33,11 +33,16 @@ export async function criarNegociacao(_a: EstadoNova, f: FormData): Promise<Esta
   if (ano !== null && (!Number.isInteger(ano) || ano < 1950 || ano > anoMax)) erros.ano_modelo = `Ano entre 1950 e ${anoMax}.`;
   const fipe = reaisParaCentavos(v.valor_fipe);
   if (!fipe || fipe <= 0) erros.valor_fipe = "Informe o valor FIPE, ex.: 46.010,00.";
-  if (!UFS.includes(v.uf)) erros.uf = "Escolha o estado onde o veículo circula.";
+  if (v.uf && !UFS.includes(v.uf)) erros.uf = "Escolha um estado da lista.";
   if (!v.base_id) erros.base_id = "Escolha a base.";
+  const supabase = await clienteDoUsuario();
+  // R2: sem estado, só dá para cotar se a base trabalha com uma regional só.
+  if (!v.uf && v.base_id) {
+    const { count } = await supabase.from("base_regionais").select("regional_id", { count: "exact", head: true }).eq("base_id", v.base_id);
+    if ((count ?? 0) !== 1) erros.uf = "Escolha o estado de circulação: esta base atende mais de uma regional.";
+  }
   if (Object.keys(erros).length) return { erros, valores: v };
 
-  const supabase = await clienteDoUsuario();
   const { data, error } = await supabase
     .from("negociacoes")
     .insert({
@@ -51,7 +56,7 @@ export async function criarNegociacao(_a: EstadoNova, f: FormData): Promise<Esta
       ano_modelo: ano,
       valor_fipe_centavos: fipe,
       codigo_fipe: v.codigo_fipe || null,
-      uf: v.uf,
+      uf: v.uf || null,
       base_id: v.base_id,
     })
     .select("id")

@@ -206,9 +206,9 @@ export function FormNova({ bases }: { bases: { id: string; nome: string }[] }) {
 
       <fieldset className="cartao space-y-4">
         <legend className="px-1 text-lg font-bold">Onde</legend>
-        <Campo nome="uf" rotulo="Estado onde o veículo circula" erro={e.uf}>
+        <Campo nome="uf" rotulo="Estado onde o veículo circula" erro={e.uf} dica="Pode ficar em branco só se a base atender uma regional só.">
           {(p) => (
-            <select {...p} required defaultValue={v.uf ?? ""}>
+            <select {...p} defaultValue={v.uf ?? ""}>
               <option value="">Escolha</option>
               {UFS.map((u) => <option key={u} value={u}>{u}</option>)}
             </select>
